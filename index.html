@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Para Luana ❤️</title>
+
+    
+
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+
+
+    <style>
+
+        :root { --cor-primaria: #FF81C1; --bg-escuro: #000; }
+
+
+
+        body, html {
+
+            margin: 0; padding: 0; height: 100%; overflow: hidden;
+
+            background: var(--bg-escuro); font-family: 'Quicksand', sans-serif; color: white;
+
+            touch-action: none;
+
+        }
+
+
+
+        .stories-container {
+
+            display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+
+            height: 100vh; width: 100vw; -webkit-overflow-scrolling: touch;
+
+        }
+
+        .stories-container::-webkit-scrollbar { display: none; }
+
+
+
+        .story {
+
+            min-width: 100vw; height: 100vh; scroll-snap-align: start;
+
+            display: flex; justify-content: center; align-items: center;
+
+            position: relative; box-sizing: border-box; overflow: hidden;
+
+        }
+
+
+
+        /* --- ANIMAÇÃO DE ENTRADA --- */
+
+        .content > * {
+
+            opacity: 0;
+
+            transform: translateY(30px);
+
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+
+        }
+
+
+
+        /* Quando o slide estiver ativo, os filhos do .content animam */
+
+        .story.active .content > * {
+
+            opacity: 1;
+
+            transform: translateY(0);
+
+        }
+
+
+
+        /* Delay cascata para os elementos virem um atrás do outro */
+
+        .story.active .content > *:nth-child(1) { transition-delay: 0.1s; }
+
+        .story.active .content > *:nth-child(2) { transition-delay: 0.3s; }
+
+        .story.active .content > *:nth-child(3) { transition-delay: 0.5s; }
+
+        .story.active .content > *:nth-child(4) { transition-delay: 0.7s; }
+
+
+
+        .content { text-align: center; width: 100%; max-width: 400px; z-index: 5; padding: 20px; }
+
+
+
+        h1, h2 { font-family: 'Dancing Script', cursive; font-size: clamp(2.2rem, 10vw, 3.2rem); margin: 0 0 10px; }
+
+        
+
+        .btn-fofo {
+
+            padding: 15px 40px; border-radius: 50px; border: none; 
+
+            font-family: 'Quicksand', sans-serif; font-weight: 700;
+
+            background: white; color: var(--cor-primaria);
+
+            box-shadow: 0 4px 15px rgba(255, 129, 193, 0.4);
+
+            cursor: pointer; transition: 0.3s;
+
+        }
+
+
+
+        .nav-btn {
+
+            position: absolute; top: 50%; transform: translateY(-50%);
+
+            background: rgba(255, 255, 255, 0.1); border: none; color: white;
+
+            padding: 30px 10px; cursor: pointer; z-index: 100; font-size: 1.2rem;
+
+        }
+
+        .btn-next { right: 5px; border-radius: 10px 0 0 10px; }
+
+        .btn-prev { left: 5px; border-radius: 0 10px 10px 0; }
+
+
+
+        .sky-img {
+
+            width: 280px; height: 280px; border-radius: 50%; 
+
+            border: 2px solid rgba(255,255,255,0.3); object-fit: cover;
+
+            animation: girarCeu 120s linear infinite;
+
+        }
+
+        @keyframes girarCeu { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+
+
+        #bg-dinamico {
+
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+
+            background-size: cover; background-position: center;
+
+            filter: blur(15px) brightness(0.4); transition: background-image 0.8s ease-in-out;
+
+            z-index: 1;
+
+        }
+
+        .cards-stack {
+
+            position: relative; width: 280px; height: 420px; margin: 20px auto;
+
+            perspective: 1000px; display: flex; justify-content: center; align-items: center;
+
+        }
+
+        .photo-card {
+
+            position: absolute; width: 100%; height: 100%; border-radius: 20px; overflow: hidden;
+
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6); background: #111; cursor: grab;
+
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.5s;
+
+        }
+
+        .photo-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+        
+
+        .heart-final {
+
+            position: absolute; font-size: 6rem; opacity: 0; transform: scale(0);
+
+            transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: var(--cor-primaria);
+
+            z-index: 1;
+
+        }
+
+        .heart-final.show { opacity: 1; transform: scale(1); animation: pulse 2s infinite; }
+
+
+
+        .timer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+
+        .timer-item {
+
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+
+            padding: 15px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.2);
+
+        }
+
+        .timer-item span { display: block; font-size: 1.8rem; font-weight: bold; color: var(--cor-primaria); }
+
+        
+
+        .bg-counter {
+
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+
+            background: url('https://i.postimg.cc/BbTKhNZ1/photo-2026-04-13-19-31-35.jpg') center/cover;
+
+            filter: brightness(0.3); z-index: 1;
+
+        }
+
+
+
+        .countdown-floating { font-size: 1.2rem; font-weight: bold; color: var(--cor-primaria); margin-top: 15px; }
+
+        .glow-text {
+
+            font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: white;
+
+            text-shadow: 0 0 15px rgba(255, 129, 193, 0.8);
+
+        }
+
+
+
+        .spotify-card {
+
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+
+            padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); margin: 20px 0;
+
+        }
+
+        .music-bars { display: flex; justify-content: center; gap: 4px; height: 20px; margin-top: 10px; }
+
+        .bar { width: 4px; background: #1DB954; animation: equalize 1s infinite alternate; }
+
+        @keyframes equalize { from { height: 5px; } to { height: 20px; } }
+
+
+
+        .roulette-wrapper {
+
+            position: relative; width: 260px; height: 260px; margin: 20px auto;
+
+            border: 6px solid #fff; border-radius: 50%; background: #fff; overflow: hidden;
+
+        }
+
+        .wheel {
+
+            width: 100%; height: 100%; border-radius: 50%;
+
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+
+            background: conic-gradient(#FF69B4 0deg 60deg, #FFB6C1 60deg 120deg, #FF81C1 120deg 180deg, #FFC0CB 180deg 240deg, #DB7093 240deg 300deg, #FF99CC 300deg 360deg);
+
+        }
+
+        .kitty-btn {
+
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+
+            width: 65px; height: 65px; background: #fff; border: 3px solid var(--cor-primaria);
+
+            border-radius: 50%; z-index: 15; overflow: hidden; cursor: pointer;
+
+        }
+
+
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+    <div class="stories-container" id="container">
+
+        
+
+        <section class="story active" id="slide-0" style="background: radial-gradient(circle, #222, #000);">
+
+            <div class="content">
+
+                <h1>Lua 🌙</h1>
+
+                <p>Navegue pelas nossas memórias...</p>
+
+                <button onclick="irPara(1)" class="btn-fofo"> 🫵🏻❤️</button>
+
+            </div>
+
+            <button class="nav-btn btn-next" onclick="irPara(1)">❯</button>
+
+        </section>
+
+
+
+        <section class="story" id="slide-1" style="background: #05050a;">
+
+            <button class="nav-btn btn-prev" onclick="irPara(0)">❮</button>
+
+            <div class="content">
+
+                <h2>Nosso Primeiro Céu</h2>
+
+                <img src="https://i.postimg.cc/HnvKRWPT/Captura-de-tela-2026-04-13-184009-removebg-preview.png" class="sky-img">
+
+                <p style="margin-top:15px; font-size: 0.9rem; opacity: 0.8;">14 de junho de 2024</p>
+
+            </div>
+
+            <button class="nav-btn btn-next" onclick="irPara(2)">❯</button>
+
+        </section>
+
+
+
+        <section class="story" id="slide-2">
+
+            <div id="bg-dinamico"></div>
+
+            <button class="nav-btn btn-prev" onclick="irPara(1)">❮</button>
+
+            <div class="content">
+
+                <h2 style="text-shadow: 2px 2px 10px rgba(0,0,0,0.8);">Nossa Galeria</h2>
+
+                <div class="cards-stack" id="deck">
+
+                    <div class="heart-final" id="heart">❤️</div>
+
+                </div>
+
+                <button id="resetBtn" class="btn-fofo" style="opacity:0; pointer-events:none;" onclick="carregarFotos()">Nosso lovesinho🥹 </button>
+
+            </div>
+
+            <button class="nav-btn btn-next" onclick="irPara(3)">❯</button>
+
+        </section>
+
+
+
+        <section class="story" id="slide-3">
+
+            <div style="position:absolute; top:0; width:100%; height:100%; background:url('https://i.postimg.cc/Prsy2wqM/1900x1900-000000-80-0-0.jpg') center/cover; opacity:0.3; filter:blur(4px);"></div>
+
+            <button class="nav-btn btn-prev" onclick="irPara(2)">❮</button>
+
+            <div class="content">
+
+                <h2>A nossa vibe</h2>
+
+                <div class="spotify-card">
+
+                    <p style="margin:0; font-weight:bold;">See You Again</p>
+
+                    <p style="margin:0; font-size:0.8rem; opacity:0.7;">Tyler, The Creator</p>
+
+                    <div class="music-bars">
+
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+
+                    </div>
+
+                </div>
+
+                <a href="https://open.spotify.com/intl-pt/track/7KA4W4McWYRpgf0fWsJZWB?si=d1cd9a43df934f03" target="_blank">
+
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg" width="50">
+
+                </a>
+
+            </div>
+
+            <button class="nav-btn btn-next" onclick="irPara(4)">❯</button>
+
+        </section>
+
+
+
+        <section class="story" id="slide-4" style="background: radial-gradient(circle, #301, #000);">
+
+            <button class="nav-btn btn-prev" onclick="irPara(3)">❮</button>
+
+            <div class="content">
+
+                <h2>Roleta Surpresa</h2>
+
+                <div class="roulette-wrapper">
+
+                    <div style="position:absolute; top:-5px; left:50%; transform:translateX(-50%); border-left:10px solid transparent; border-right:10px solid transparent; border-top:20px solid #fff; z-index:20;"></div>
+
+                    <div class="wheel" id="wheel"></div>
+
+                    <button class="kitty-btn" onclick="girarRoleta()" id="btnRoleta">
+
+                        <img src="https://i.postimg.cc/NGzFc6Xb/sqn-07092-hello-kitty-xoyxbelv8e.webp" style="width:100%; height:100%; object-fit:cover;">
+
+                    </button>
+
+                </div>
+
+                <p id="resRoleta" style="font-family:'Dancing Script'; font-size:1.8rem;">Clica na Kitty! ✨</p>
+
+            </div>
+
+            <button class="nav-btn btn-next" onclick="irPara(5)">❯</button>
+
+        </section>
+
+
+
+        <section class="story" id="slide-5">
+
+            <div class="bg-counter"></div>
+
+            <button class="nav-btn btn-prev" onclick="irPara(4)">❮</button>
+
+            <div class="content" style="position:relative; z-index:10;">
+
+                <h2>Estamos juntos a...</h2>
+
+                <div class="timer-grid">
+
+                    <div class="timer-item"><span id="d">00</span><label>Dias</label></div>
+
+                    <div class="timer-item"><span id="h">00</span><label>Horas</label></div>
+
+                    <div class="timer-item"><span id="m">00</span><label>Minutos</label></div>
+
+                    <div class="timer-item"><span id="s">00</span><label>Segundos</label></div>
+
+                </div>
+
+                <h2 style="margin-top:30px; font-size: 1.5rem;">Para o nosso futuro...</h2>
+
+                <div class="countdown-floating">
+
+                    Faltam <span id="rd">00</span>d <span id="rh">00</span>h para o nosso sim 💍
+
+                </div>
+
+            </div>
+
+            <button class="nav-btn btn-next" onclick="irPara(6)">❯</button>
+
+        </section>
+
+
+
+        <section class="story" id="slide-6" style="background: black;">
+
+            <button class="nav-btn btn-prev" onclick="irPara(5)">❮</button>
+
+            <div class="content">
+
+                <div class="glow-text">
+
+                    Eu te amo para sempre..
+
+                </div>
+
+                <div style="font-size: 4rem; color: var(--cor-primaria); margin-top: 20px; animation: pulse 1.5s infinite;">❤️</div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+
+    <script>
+
+        const container = document.getElementById('container');
+
+        const slides = document.querySelectorAll('.story');
+
+
+
+        // Lógica para detectar slide visível e aplicar animação
+
+        container.addEventListener('scroll', () => {
+
+            let index = Math.round(container.scrollLeft / window.innerWidth);
+
+            slides.forEach((s, i) => {
+
+                if(i === index) s.classList.add('active');
+
+                else s.classList.remove('active');
+
+            });
+
+        });
+
+
+
+        function irPara(index) {
+
+            container.scrollTo({ left: window.innerWidth * index, behavior: 'smooth' });
+
+        }
+
+
+
+        const links = [
+
+            "https://i.postimg.cc/FKgJZY7Y/photo-2026-04-13-19-31-04.jpg",
+
+            "https://i.postimg.cc/7LMTV5f1/photo-2026-04-13-19-31-06.jpg",
+
+            "https://i.postimg.cc/q7XCLNzx/photo-2026-04-13-19-31-10.jpg",
+
+            "https://i.postimg.cc/DzdbgS8d/photo-2026-04-13-19-31-14.jpg",
+
+            "https://i.postimg.cc/N07r4K5D/photo-2026-04-13-19-31-18.jpg"
+
+        ].reverse();
+
+
+
+        let fotosRemovidas = 0;
+
+        
+
+        function carregarFotos() {
+
+            const deck = document.getElementById('deck');
+
+            const heart = document.getElementById('heart');
+
+            const btn = document.getElementById('resetBtn');
+
+            const bg = document.getElementById('bg-dinamico');
+
+            
+
+            deck.querySelectorAll('.photo-card').forEach(c => c.remove());
+
+            fotosRemovidas = 0; 
+
+            heart.classList.remove('show'); 
+
+            btn.style.opacity = '0';
+
+            btn.style.pointerEvents = 'none';
+
+
+
+            links.forEach((src, i) => {
+
+                const card = document.createElement('div');
+
+                card.className = 'photo-card'; 
+
+                card.style.zIndex = i + 10;
+
+                card.innerHTML = `<img src="${src}">`;
+
+                deck.appendChild(card); 
+
+                configurarSwipe(card);
+
+                if(i === links.length - 1) bg.style.backgroundImage = `url(${src})`;
+
+            });
+
+        }
+
+
+
+        function configurarSwipe(el) {
+
+            let startX, moveX = 0;
+
+            const bg = document.getElementById('bg-dinamico');
+
+            const iniciar = (e) => { 
+
+                startX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX; 
+
+                el.style.transition = 'none'; 
+
+            };
+
+            const mover = (e) => { 
+
+                if (!startX) return;
+
+                moveX = (e.type.includes('touch') ? e.touches[0].clientX : e.clientX) - startX;
+
+                el.style.transform = `translateX(${moveX}px) rotate(${moveX/15}deg)`;
+
+            };
+
+            const finalizar = () => {
+
+                if (!startX) return; el.style.transition = '0.5s';
+
+                if (Math.abs(moveX) > 100) {
+
+                    el.style.transform = `translateX(${moveX > 0 ? 1000 : -1000}px) rotate(${moveX/5}deg)`;
+
+                    el.style.opacity = '0'; fotosRemovidas++;
+
+                    const proximaFoto = links[links.length - 1 - fotosRemovidas];
+
+                    if(proximaFoto) bg.style.backgroundImage = `url(${proximaFoto})`;
+
+                    if (fotosRemovidas === links.length) {
+
+                        setTimeout(() => { 
+
+                            document.getElementById('heart').classList.add('show');
+
+                            document.getElementById('resetBtn').style.opacity = '1';
+
+                            document.getElementById('resetBtn').style.pointerEvents = 'auto';
+
+                        }, 300);
+
+                    }
+
+                } else { el.style.transform = 'translateX(0) rotate(0)'; }
+
+                startX = null;
+
+            };
+
+            el.addEventListener('touchstart', iniciar); el.addEventListener('touchmove', mover); el.addEventListener('touchend', finalizar);
+
+            el.addEventListener('mousedown', iniciar); window.addEventListener('mousemove', mover); window.addEventListener('mouseup', finalizar);
+
+        }
+
+
+
+        let rot = 0;
+
+        function girarRoleta() {
+
+            const wheel = document.getElementById('wheel');
+
+            const res = document.getElementById('resRoleta');
+
+            const btn = document.getElementById('btnRoleta');
+
+            const premios = ["Um Beijo 💋", "Massagem 💆‍♀️", "Surpresa! 🎁", "Jantar 🍝", "Cinema 🍿", "Carinho 💖"];
+
+            btn.disabled = true; res.innerText = "Girando...";
+
+            const sorteio = Math.floor(Math.random() * 6);
+
+            rot += (360 * 5) + (360 - (rot % 360)) + (360 - (sorteio * 60 + 30));
+
+            wheel.style.transform = `rotate(${rot}deg)`;
+
+            setTimeout(() => { res.innerText = "Ganhou: " + premios[sorteio]; btn.disabled = false; }, 4000);
+
+        }
+
+
+
+        function updateTimers() {
+
+            const agora = new Date();
+
+            const inicio = new Date(2024, 5, 14); 
+
+            const diff = agora - inicio;
+
+            
+
+            document.getElementById('d').innerText = Math.floor(diff / 864e5);
+
+            document.getElementById('h').innerText = Math.floor((diff % 864e5) / 36e5);
+
+            document.getElementById('m').innerText = Math.floor((diff % 36e5) / 6e4);
+
+            document.getElementById('s').innerText = Math.floor((diff % 6e4) / 1e3);
+
+
+
+            const destino = new Date(2028, 8, 16); 
+
+            const diffReg = destino - agora;
+
+            if (diffReg > 0) {
+
+                document.getElementById('rd').innerText = Math.floor(diffReg / 864e5);
+
+                document.getElementById('rh').innerText = Math.floor((diffReg % 864e5) / 36e5);
+
+            }
+
+        }
+
+
+
+        setInterval(updateTimers, 1000);
+
+        window.onload = () => { carregarFotos(); updateTimers(); };
+
+    </script>
+
+</body>
+
+</html>
